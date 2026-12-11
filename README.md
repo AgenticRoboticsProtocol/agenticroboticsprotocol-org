@@ -4,7 +4,7 @@ A draft open contract for giving robots goals. The aim: one goal format that any
 
 **Status: Draft 0.1.** Two demo adapters run in a browser simulation (Unitree Z1, Franka Panda) against our own stand-ins for the vendor SDKs. Nothing has run on real hardware or on vendor code yet. Not a safety certification. Not affiliated with or endorsed by Unitree or Franka Robotics.
 
-- Site and live demo: https://agenticroboticsprotocol.github.io/agenticroboticsprotocol-org/
+- Site and live demo: https://agenticroboticsprotocol.org/ (English and 中文; use the language button, or open https://agenticroboticsprotocol.org/?lang=zh)
 - Demo source: [`demo-src/`](demo-src/)
 - Third-party components: [`THIRD_PARTY.md`](THIRD_PARTY.md)
 

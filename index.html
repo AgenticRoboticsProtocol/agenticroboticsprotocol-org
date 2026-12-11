@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0d1319;--panel:#141c24;--line:#25323d;--text:#e7eef4;--muted:#8d9cab;--signal:#ffb547;--link:#5cc8ff;--good:#5bd6a0;--bad:#ff6b6b;
---display:'Outfit','Avenir Next',Arial,sans-serif;--body:'IBM Plex Sans','Segoe UI',Arial,sans-serif;--mono:'IBM Plex Mono',Menlo,Consolas,monospace}
+--display:'Outfit','Avenir Next','PingFang SC','Microsoft YaHei','Noto Sans SC',Arial,sans-serif;--body:'IBM Plex Sans','Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',Arial,sans-serif;--mono:'IBM Plex Mono',Menlo,Consolas,monospace}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -31,6 +31,10 @@ a{color:var(--link)}
 .top nav{display:flex;gap:18px;align-items:center;font-size:15px}
 .top nav a{color:var(--muted);text-decoration:none}
 .top nav a:hover{color:var(--text)}
+.lang{font:500 13px var(--body);color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:32px;cursor:pointer;white-space:nowrap}
+.lang:hover{border-color:var(--link)}
+:lang(zh) .hero h1{font-size:clamp(38px,6vw,72px);line-height:1.12}
+:lang(zh) .kicker{letter-spacing:.06em}
 .draft{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:32px;align-items:center;padding:56px 0 40px}
 .hero h1{font-size:clamp(42px,7vw,84px);font-weight:700;line-height:1.02}
@@ -119,7 +123,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);f
 
 <div class="wrap">
 <div class="top"><div class="logo">ARP<span>.</span></div>
-<nav aria-label="Sections"><a href="#demo">Demo</a><a href="#how">How it works</a><a href="#adapter">Adapters</a><a href="https://github.com/AgenticRoboticsProtocol/agenticroboticsprotocol-org">GitHub</a><span class="draft">Draft 0.1</span></nav></div>
+<nav aria-label="Sections"><a href="#demo">Demo</a><a href="#how">How it works</a><a href="#adapter">Adapters</a><a href="https://github.com/AgenticRoboticsProtocol/agenticroboticsprotocol-org">GitHub</a><span class="draft">Draft 0.1</span><button class="lang" id="lang" type="button" lang="zh-Hans" aria-label="切换到中文">中文</button></nav></div>
 <div class="hero">
 <div>
 <p class="kicker">AGENTIC ROBOTICS PROTOCOL</p>
@@ -185,10 +189,10 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);f
     "destination_id": "bin-1"
   }
 }</pre></div>
-<div class="card"><h3>Unitree Z1 adapter <span>simulated z1_sdk calls</span></h3><div class="result" id="res-z1" role="status" aria-live="polite">Waiting for a goal</div><pre class="box sdk" id="sdk-z1" aria-label="Unitree SDK calls"></pre></div>
-<div class="card"><h3>Franka Panda adapter <span>simulated panda-py calls</span></h3><div class="result" id="res-panda" role="status" aria-live="polite">Waiting for a goal</div><pre class="box sdk" id="sdk-panda" aria-label="Franka SDK calls"></pre></div>
+<div class="card"><h3>Unitree Z1 adapter <span>simulated z1_sdk calls</span></h3><div class="result" id="res-z1" role="status" aria-live="polite" data-i18n="Waiting for a goal" data-en="Waiting for a goal">Waiting for a goal</div><pre class="box sdk" id="sdk-z1" aria-label="Unitree SDK calls"></pre></div>
+<div class="card"><h3>Franka Panda adapter <span>simulated panda-py calls</span></h3><div class="result" id="res-panda" role="status" aria-live="polite" data-i18n="Waiting for a goal" data-en="Waiting for a goal">Waiting for a goal</div><pre class="box sdk" id="sdk-panda" aria-label="Franka SDK calls"></pre></div>
 </div>
-<p class="fine"><b style="color:var(--text)">What is real.</b> The physics (MuJoCo) and the robot models (Unitree Z1 and Franka Panda from MuJoCo Menagerie, visual meshes simplified). The page sends one goal object, unchanged, to both adapters.<br>
+<p class="fine" data-i18n="FINE"><b style="color:var(--text)">What is real.</b> The physics (MuJoCo) and the robot models (Unitree Z1 and Franka Panda from MuJoCo Menagerie, visual meshes simplified). The page sends one goal object, unchanged, to both adapters.<br>
 <b style="color:var(--text)">What is a stand-in.</b> The SDK layers are our own browser code. They borrow selected call names from Unitree's z1_sdk and from panda-py, a community Python binding for Franka's libfranka, and they plan the joint motion inside the simulator. They are not vendor code, and nothing here has run on a real arm. Each demo adapter scripts the pick-and-place steps for this crate. The crate has a thin handle and tuned contact settings so both grippers hold it; its position comes from the simulator, not a camera. Reachable places are declared by hand, and <code class="k">unitree/wave</code> is a skill made up for this demo. This project is not affiliated with or endorsed by Unitree or Franka Robotics.</p>
 </div>
 </section>
@@ -227,7 +231,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);f
 <h2>Four verbs</h2>
 <p class="sub">ARP is designed to sit on what exists: messages over MCP, adapters on ROS 2 or vendor SDKs. In this demo the page calls the adapters directly.</p>
 <div class="verbs">
-<div class="verb"><h3>Discover</h3><p>The robot declares what it offers: skills, limits, reachable places.</p><code>arp_manifest</code></div>
+<div class="verb"><h3 data-i18n="Discover(h3)">Discover</h3><p>The robot declares what it offers: skills, limits, reachable places.</p><code>arp_manifest</code></div>
 <div class="verb"><h3>Invoke</h3><p>The program sends a goal, not motion commands. The adapter and robot carry it out and report the outcome.</p><code>arp_invoke · arp_status · arp_cancel</code></div>
 <div class="verb"><h3>Enforce</h3><p>Limits are declared up front, and an adapter declines a goal outside them before issuing motion. The demo checks skill version, object class, payload, destination and reach.</p><code>constraints</code></div>
 <div class="verb"><h3>Verify <span class="chip">optional</span></h3><p>An independent check of the physical result, for what the robot cannot sense itself.</p><code>arp_observe</code></div>
@@ -336,8 +340,49 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);f
 </div>
 </section>
 
-<footer><div class="wrap">ARP is an open draft, not a safety certification. Source and discussion: <a href="https://github.com/AgenticRoboticsProtocol/agenticroboticsprotocol-org">github.com/AgenticRoboticsProtocol</a>. Robot models are from MuJoCo Menagerie: Unitree Z1 (BSD-3-Clause) and Franka Panda (Apache-2.0). Physics by MuJoCo (Apache-2.0). Licence texts and changes are listed in <a href="https://github.com/AgenticRoboticsProtocol/agenticroboticsprotocol-org/blob/main/THIRD_PARTY.md">THIRD_PARTY.md</a>. Not affiliated with or endorsed by Unitree or Franka Robotics.</div></footer>
+<footer><div class="wrap" data-i18n="FOOTER">ARP is an open draft, not a safety certification. Source and discussion: <a href="https://github.com/AgenticRoboticsProtocol/agenticroboticsprotocol-org">github.com/AgenticRoboticsProtocol</a>. Robot models are from MuJoCo Menagerie: Unitree Z1 (BSD-3-Clause) and Franka Panda (Apache-2.0). Physics by MuJoCo (Apache-2.0). Licence texts and changes are listed in <a href="https://github.com/AgenticRoboticsProtocol/agenticroboticsprotocol-org/blob/main/THIRD_PARTY.md">THIRD_PARTY.md</a>. Not affiliated with or endorsed by Unitree or Franka Robotics.</div></footer>
 
+<script>
+// Language switch. English is the source text; Chinese replaces it in place. Protocol fields (state, reason, detail) stay in English.
+(function(){
+  var ZH={"Demo":"演示","How it works":"工作原理","Adapters":"适配器","AGENTIC ROBOTICS PROTOCOL":"ARP · 智能体机器人协议","One contract.Any robot.":"一份契约。<br><em>任意机器人。<\/em>","A draft open contract for giving robots goals. The aim: one goal format that any robot can accept through its own adapter. Today, Draft 0.1 runs on two simulated arms from different vendors.":"一份向机器人下达目标的开放契约草案。目标是：一种目标格式，任何机器人都能通过自己的适配器（adapter）接受。目前 Draft 0.1 运行在两台来自不同厂商的仿真机械臂上。","Run the live demo":"运行在线演示","program":"程序","yours":"你的机器人","LIVE DEMO · PHYSICS SIMULATION IN YOUR BROWSER":"在线演示 · 在你的浏览器中运行的物理仿真","One goal. Two vendors. The program does not change.":"一个目标，两家厂商，程序不变。","Send the goal. Both simulated adapters receive the same message, and each turns it into calls to its own SDK stand-in.":"发送目标后，两个仿真适配器收到同一条消息，各自把它转换成对自家 SDK 替身的调用。","Load the 3D demo":"加载 3D 演示","about 20 MB · runs on your device":"约 20 MB · 在你的设备上运行","Send the goal":"发送目标","Discover":"发现","Cancel":"取消","Reset":"重置","The program the same request for both adapters":"程序 <span>两个适配器收到同一个请求<\/span>","A goal, not motion commands.":"下达的是目标，不是运动指令。","Unitree Z1 adapter simulated z1_sdk calls":"Unitree Z1 适配器 <span>仿真的 z1_sdk 调用<\/span>","Franka Panda adapter simulated panda-py calls":"Franka Panda 适配器 <span>仿真的 panda-py 调用<\/span>","FINE":"<b style=\"color:var(--text)\">哪些是真实的。<\/b>物理引擎（MuJoCo）和机器人模型（来自 MuJoCo Menagerie 的 Unitree Z1 与 Franka Panda，外观网格经过简化）。页面把同一个目标对象原样发给两个适配器。<br><b style=\"color:var(--text)\">哪些是替身。<\/b>SDK 层是我们自己写的浏览器代码，借用了 Unitree z1_sdk 和 panda-py（Franka libfranka 的社区 Python 绑定）中的部分调用名，并在仿真器内规划关节运动。它们不是厂商代码，这里的内容也没有在真实机械臂上运行过。每个演示适配器都为这个箱子编排了固定的抓取与放置步骤。箱子带有一个薄把手，接触参数经过调校，以便两种夹爪都能夹住；箱子的位置来自仿真器，而不是摄像头。可达位置是手工声明的，<code class=\"k\">unitree/wave<\/code> 是为本演示虚构的技能。适配器返回的状态与原因字段是协议内容，保持英文。本项目与 Unitree 和 Franka Robotics 没有关联，也未获其认可。","WHY":"为什么","Vendor interfaces differ":"各厂商的接口互不相同","Today the same program is often rewritten for each robot it has to drive.":"如今，同一个程序往往需要针对它要控制的每台机器人分别重写。","Without a shared contract: one integration for every program and robot pair.":"没有共同契约时：每一对“程序—机器人”都要单独集成一次。","The aim: each program speaks the contract once; each robot gets one adapter.":"目标是：每个程序只对接一次契约，每台机器人只需要一个适配器。","HOW IT WORKS":"工作原理","Four verbs":"四个动词","ARP is designed to sit on what exists: messages over MCP, adapters on ROS 2 or vendor SDKs. In this demo the page calls the adapters directly.":"ARP 的设计是建立在现有技术之上：消息走 MCP，适配器基于 ROS 2 或厂商 SDK。在本演示中，页面直接调用适配器。","The robot declares what it offers: skills, limits, reachable places.":"机器人声明自己能提供什么：技能、限制、可达位置。","The program sends a goal, not motion commands. The adapter and robot carry it out and report the outcome.":"程序发送的是目标，不是运动指令。适配器和机器人负责执行并报告结果。","Limits are declared up front, and an adapter declines a goal outside them before issuing motion. The demo checks skill version, object class, payload, destination and reach.":"限制事先声明；超出限制的目标，适配器在发出任何运动之前就会拒绝。本演示检查技能版本、物体类别、负载、目的地和可达范围。","An independent check of the physical result, for what the robot cannot sense itself.":"对物理结果的独立检查，用于机器人自身无法感知的情况。","Discover(h3)":"Discover 发现","Invoke":"Invoke 调用","Enforce":"Enforce 约束","Verify optional":"Verify 验证 <span class=\"chip\">可选<\/span>","THE ADAPTER":"适配器","The adapter is what makes it portable":"可移植性来自适配器","An adapter translates ARP goals into calls to a robot's SDK or middleware. It does not change the SDK. Anyone can write one: the vendor, an integrator, or you. The browser demo uses SDK stand-ins.":"适配器把 ARP 目标翻译成对机器人 SDK 或中间件的调用，不改动 SDK 本身。任何人都可以编写适配器：厂商、集成商，或者你自己。浏览器演示使用的是 SDK 替身。","What an adapter does":"适配器做什么","Declares the robot's skills and limits in one common format.":"<b>声明<\/b>：用一种通用格式声明机器人的技能和限制。","Translates a goal into that vendor's SDK calls.":"<b>翻译<\/b>：把目标翻译成该厂商的 SDK 调用。","Reports the outcome from what the robot and adapter can sense, including why a goal failed or was declined.":"<b>报告<\/b>：根据机器人和适配器能感知到的情况报告结果，包括目标失败或被拒绝的原因。","Keeps task logic out: the adapter knows the robot, not the job.":"<b>不含<\/b>任务逻辑：适配器了解的是机器人，而不是具体任务。","Two kinds of skill, one way to declare them":"两类技能，一种声明方式","Standard skills mean the same on every robot. transfer_object is the first. Adapters that implement the same skill version accept the same goal format. Each checks its declared limits and reports its own outcome.":"<b>标准技能<\/b>在每台机器人上含义相同。<code class=\"k\">transfer_object<\/code> 是第一个。实现同一技能版本的适配器接受相同的目标格式；各自检查已声明的限制，并报告各自的结果。","Vendor skills are adapter-defined extras, declared in the same format so a program or an AI agent can find and call them. This demo makes one up, unitree/wave, to show how.":"<b>厂商技能<\/b>是适配器自行定义的扩展，用同一种格式声明，程序或 AI 智能体因此可以发现并调用它们。本演示虚构了一个 <code class=\"k\">unitree/wave<\/code> 作为示例。","1 · The robot declares":"1 · 机器人声明","2 · The program sends a goal":"2 · 程序发送目标","3 · The robot reports":"3 · 机器人报告","WHERE IT FITS":"所处位置","A layer between agent protocols and robot drivers":"位于智能体协议与机器人驱动之间的一层","The proposed architecture places ARP between agent protocols such as MCP and robot interfaces such as ROS 2 or vendor SDKs. It does not replace transport, drivers or real-time control.":"在拟议的架构中，ARP 位于 MCP 等智能体协议与 ROS 2、厂商 SDK 等机器人接口之间。它不取代传输层、驱动或实时控制。","Program or AI agent":"程序或 AI 智能体","anything that can send an ARP goal":"任何能发送 ARP 目标的一方","Agent protocols":"智能体协议","ARP contract and adapters":"ARP 契约与适配器","discover · invoke · enforce · verify (optional)":"discover · invoke · enforce · verify（可选）","Robot middleware and SDKs":"机器人中间件与 SDK","ROS 2 · vendor SDKs":"ROS 2 · 厂商 SDK","Robot":"机器人","real-time control stays here":"实时控制留在这一层","INTENDED USE CASES":"预期用例","Where one contract should help":"统一契约预期能发挥作用的场景","Mixed fleets":"混合机队","One program directs robots from several vendors on the same floor.":"一个程序指挥同一场地内多家厂商的机器人。","Comparing vendors":"厂商对比","Run the same goals on each candidate robot before buying, and compare like for like.":"采购前，在每台候选机器人上运行相同的目标，做同条件对比。","Updates without rewrites":"升级而不重写","An adapter update can absorb a vendor's SDK changes, as long as it keeps the skill's behaviour and contract.":"更新适配器可以适应厂商 SDK 的变化，前提是保留技能的行为和契约。","STATUS":"现状","Where it stands":"当前进展","One standard skill is drafted: transfer_object.":"已起草一个标准技能：<code class=\"k\">transfer_object<\/code>。","Two adapters run in simulation: Unitree Z1 and Franka Panda.":"两个适配器已在仿真中运行：Unitree Z1 和 Franka Panda。","Not yet run on real hardware. Not a safety certification.":"尚未在真实硬件上运行。不是安全认证。","Next":"下一步","An adapter written by an outside team, and conformance tests.":"由外部团队编写的适配器，以及一致性测试（conformance tests）。","More robots, including a humanoid.":"更多机器人，包括人形机器人。","A playground where visitors compose their own goals.":"一个让访客自己组合目标的 playground（试验场）。","FOOTER":"ARP 是开放草案，不是安全认证。源码与讨论：<a href=\"https://github.com/AgenticRoboticsProtocol/agenticroboticsprotocol-org\">github.com/AgenticRoboticsProtocol<\/a>。机器人模型来自 MuJoCo Menagerie：Unitree Z1（BSD-3-Clause）和 Franka Panda（Apache-2.0）。物理引擎为 MuJoCo（Apache-2.0）。许可证文本与改动说明见 <a href=\"https://github.com/AgenticRoboticsProtocol/agenticroboticsprotocol-org/blob/main/THIRD_PARTY.md\">THIRD_PARTY.md<\/a>。与 Unitree 和 Franka Robotics 没有关联，也未获其认可。","Starting…":"正在启动…","Same goal, both robots":"同一个目标，两台机器人","Farther bin (only one robot offers it)":"更远的料箱（只有一台机器人声明可达）","Slippery crate":"打滑的箱子","Crate is not there":"箱子不在位","A vendor skill (unitree/wave)":"厂商技能（unitree/wave）","Waiting for a goal":"等待目标","Manifest: what this robot declares":"Manifest：这台机器人的声明","Loading physics engine":"正在加载物理引擎","Loading":"正在加载","The 3D demo could not start here: ":"3D 演示无法在此启动：","(no SDK calls: the adapter declined before moving)":"（没有 SDK 调用：适配器在运动之前就拒绝了）","arp_manifest()   // ask each robot what it offers":"arp_manifest()   // 询问每台机器人能提供什么","Sections":"章节","One program connects through ARP adapters to a Unitree robot, a Franka robot and a robot of your own":"一个程序通过 ARP 适配器连接到 Unitree 机器人、Franka 机器人和你自己的机器人","3D simulation of a Unitree Z1 arm and a Franka Panda arm, each with a crate and two bins":"Unitree Z1 机械臂与 Franka Panda 机械臂的 3D 仿真，各有一个箱子和两个料箱","ARP request":"ARP 请求","Unitree SDK calls":"Unitree SDK 调用","Franka SDK calls":"Franka SDK 调用","Three programs each wired separately to three robots, nine links":"三个程序分别与三台机器人单独连接，共九条连线","Three programs and three robots each connect once to ARP, six links":"三个程序和三台机器人各与 ARP 连接一次，共六条连线","Scenario":"场景","Speed":"速度","TITLE":"Agentic Robotics Protocol · 智能体机器人协议","DESC":"ARP 是一份向机器人下达目标的开放契约草案：一种目标格式，每台机器人一个适配器。Draft 0.1 在两台不同厂商的仿真机械臂上演示。"};
+  var lang='en', done=false, nodes=[], attrs=[], title=document.title, meta=document.querySelector('meta[name=description]'), desc=meta.content;
+  var norm=function(t){return t.replace(/\s+/g,' ').trim();};
+  function collect(){
+    if(done) return; done=true;
+    document.querySelectorAll('[data-i18n],.top nav a,.kicker,h1,h2,h3,p,li,.cta a,button,small,.layer b,.layer span,svg text').forEach(function(el){
+      if(el.id==='lang') return;
+      var k=el.getAttribute('data-i18n')||norm(el.textContent);
+      if(ZH[k]) nodes.push([el,el.innerHTML,ZH[k]]);
+    });
+    document.querySelectorAll('[aria-label],label').forEach(function(el){
+      if(el.id==='lang') return;
+      if(el.tagName==='LABEL'){ var k=norm(el.textContent); if(ZH[k]) nodes.push([el,el.innerHTML,ZH[k]]); return; }
+      var a=el.getAttribute('aria-label'); if(ZH[a]) attrs.push([el,a,ZH[a]]);
+    });
+  }
+  function apply(l){
+    collect(); lang=l; var zh=l==='zh';
+    document.documentElement.lang=zh?'zh-Hans':'en';
+    nodes.forEach(function(n){ var el=n[0]; if(!el.isConnected) return; if(!n[3]){ var t=document.createElement(el.tagName==='text'?'div':el.tagName); t.innerHTML=n[2]; n[3]=t.innerHTML; } var cur=el.innerHTML; if(cur===n[1]||cur===n[2]||cur===n[3]) el.innerHTML=zh?n[2]:n[1]; });
+    attrs.forEach(function(n){ n[0].setAttribute('aria-label',zh?n[2]:n[1]); });
+    document.title=zh?ZH.TITLE:title; meta.content=zh?ZH.DESC:desc;
+    var b=document.getElementById('lang'); b.textContent=zh?'English':'中文'; b.lang=zh?'en':'zh-Hans'; b.setAttribute('aria-label',zh?'Switch to English':'切换到中文');
+    window.dispatchEvent(new Event('arp-lang'));
+  }
+  window.__arpT=function(s){ return lang==='zh'&&ZH[s]||s; };
+  window.__arpLang=function(){ return lang; };
+  document.getElementById('lang').addEventListener('click',function(){
+    var l=lang==='zh'?'en':'zh'; apply(l);
+    try{ localStorage.setItem('arp-lang',l); }catch(e){}
+    try{ var u=new URL(location.href); if(l==='zh') u.searchParams.set('lang','zh'); else u.searchParams.delete('lang'); history.replaceState(null,'',u); }catch(e){}
+  });
+  var want=null;
+  try{ want=new URL(location.href).searchParams.get('lang'); }catch(e){}
+  if(want!=='zh'&&want!=='en'){ try{ want=localStorage.getItem('arp-lang'); }catch(e){ want=null; } }
+  if(want==='zh') apply('zh');
+})();
+</script>
 <script>
 // The 3D demo is large, so it loads on request, or by itself on a fast connection once it scrolls into view.
 (function(){
@@ -345,8 +390,9 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);f
   function start(){
     if(started) return; started=true;
     document.getElementById('start').remove();
-    var l=document.getElementById('loading'); l.hidden=false;
-    import('./app.js').catch(function(e){ l.textContent='The 3D demo could not start here: '+(e&&e.message||e); l.classList.add('err'); });
+    var l=document.getElementById('loading'); l.hidden=false; l.__say=function(){ return window.__arpT('Starting…'); }; l.textContent=l.__say();
+    window.addEventListener('arp-lang',function(){ if(l.isConnected&&l.__say) l.textContent=l.__say(); });
+    import('./app.js').catch(function(e){ l.__say=function(){ return window.__arpT('The 3D demo could not start here: ')+(e&&e.message||e); }; l.textContent=l.__say(); l.classList.add('err'); });
   }
   btn.addEventListener('click',start);
   var c=navigator.connection, slow=c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')), small=matchMedia('(max-width:700px)').matches;

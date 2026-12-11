@@ -16,12 +16,14 @@ let mj, three, seq = 0, scenario = 'normal', lastId = null, running = false;
 const xml = {};
 const hook = window.__arp = { ready: false, error: null };
 
+const T = (s) => (window.__arpT ? window.__arpT(s) : s);   // interface text only; protocol fields stay as the adapter sent them
+
 export async function boot() {
-  status('Loading physics engine');
+  say(() => T('Loading physics engine') + '…');
   mj = await (await import('./mujoco_wasm.js')).default();
   for (const st of STATIONS) {
     const r = ROBOTS[st.key], base = `./assets/${r.dir}/`;
-    status(`Loading ${r.vendor} ${r.model}`);
+    say(() => `${T('Loading')} ${r.vendor} ${r.model}…`);
     const [x, meshes] = await Promise.all([fetch(base + r.xml).then(ok).then((v) => v.text()), fetch(base + 'meshes.json').then(ok).then((v) => v.json())]);
     xml[st.key] = x;
     mj.FS.mkdir('/' + st.key); mj.FS.mkdir(`/${st.key}/assets`);
@@ -39,7 +41,8 @@ export async function boot() {
   requestAnimationFrame(frame);
 }
 const ok = (r) => { if (!r.ok) throw new Error(`${r.status} for ${r.url.split('/').pop()}`); return r; };
-function status(t) { const e = $('loading'); if (e) e.textContent = t + '…'; }
+// Loading text is kept as a function so a language switch can render it again (index.html listens for arp-lang).
+function say(f) { const e = $('loading'); if (e) { e.__say = f; e.textContent = f(); } }
 
 function load() {
   const sc = SCENARIOS[scenario];
@@ -55,10 +58,10 @@ function load() {
     st.sdk.onCall = (c) => log(`sdk-${st.key}`, c);
     st.adapter.onState = (s) => showStatus(st, s);
     buildMeshes(st, sc);
-    $(`sdk-${st.key}`).textContent = '';
-    setResult(st, '', 'Waiting for a goal');
+    clearLog(st);
+    setResult(st, '', 'Waiting for a goal', true);
   }
-  $('arp-in').textContent = JSON.stringify(goalFor(sc, 'task-····'), null, 2);
+  delete $('arp-in').dataset.en; $('arp-in').textContent = JSON.stringify(goalFor(sc, 'task-····'), null, 2);
   running = false; setBusy();
 }
 
@@ -167,29 +170,41 @@ function goalFor(sc, id) {
 function send() {
   const goal = goalFor(SCENARIOS[scenario], `task-${String(++seq).padStart(4, '0')}`);
   lastId = goal.invocation_id;
-  $('arp-in').textContent = JSON.stringify(goal, null, 2);
+  delete $('arp-in').dataset.en; $('arp-in').textContent = JSON.stringify(goal, null, 2);
   running = true;
-  for (const st of STATIONS) { $(`sdk-${st.key}`).textContent = ''; showStatus(st, st.adapter.arp_invoke(goal)); }   // the same goal, unchanged, to every robot
+  for (const st of STATIONS) { clearLog(st); showStatus(st, st.adapter.arp_invoke(goal)); }   // the same goal, unchanged, to every robot
 }
 function showStatus(st, s) {
   const terminal = ['completed', 'failed', 'rejected', 'cancelled'].includes(s.state);
   setResult(st, s.state, s.state + (s.reason ? ` · ${s.reason}` : '') + (s.feedback && !terminal ? ` · ${s.feedback.phase}` : '') + (s.detail ? ` — ${s.detail}` : ''));
-  if (terminal && s.state === 'rejected') log(`sdk-${st.key}`, '(no SDK calls: the adapter declined before moving)');
+  if (terminal && s.state === 'rejected' && !$(`sdk-${st.key}`).dataset.note) { log(`sdk-${st.key}`, T(NOTE)); $(`sdk-${st.key}`).dataset.note = '1'; }
   setBusy(); setTimeout(setBusy, 0); setTimeout(setBusy, 50);
 }
-function setResult(st, cls, text) { const e = $(`res-${st.key}`); e.className = 'result ' + cls; e.textContent = text; }
+// `ui` marks interface text, which follows the page language; adapter status lines are shown as sent.
+function setResult(st, cls, text, ui) { const e = $(`res-${st.key}`); e.className = 'result ' + cls; if (ui) e.dataset.en = text; else delete e.dataset.en; e.textContent = ui ? T(text) : text; }
 function setBusy() { const b = STATIONS.some((st) => st.adapter && st.adapter.busy); $('run').disabled = b; $('cancel').disabled = !b; $('scenario').disabled = b; }
+function clearLog(st) { const e = $(`sdk-${st.key}`); delete e.dataset.note; e.textContent = ''; }
+const NOTE = '(no SDK calls: the adapter declined before moving)';
 function log(id, line) { const e = $(id); e.textContent += (e.textContent ? '\n' : '') + line; e.scrollTop = e.scrollHeight; }
 
 $('run').onclick = () => { if (running) load(); send(); };
 $('cancel').onclick = () => { for (const st of STATIONS) st.adapter.arp_cancel({ invocation_id: lastId }); };
 $('reset').onclick = () => load();
 $('discover').onclick = () => {
-  $('arp-in').textContent = 'arp_manifest()   // ask each robot what it offers';
-  for (const st of STATIONS) { $(`sdk-${st.key}`).textContent = JSON.stringify(st.adapter.arp_manifest(), null, 1); $(`sdk-${st.key}`).scrollTop = 0; setResult(st, '', 'Manifest: what this robot declares'); }
+  $('arp-in').dataset.en = MANIFEST; $('arp-in').textContent = T(MANIFEST);
+  for (const st of STATIONS) { delete $(`sdk-${st.key}`).dataset.note; $(`sdk-${st.key}`).textContent = JSON.stringify(st.adapter.arp_manifest(), null, 1); $(`sdk-${st.key}`).scrollTop = 0; setResult(st, '', 'Manifest: what this robot declares', true); }
 };
+const MANIFEST = 'arp_manifest()   // ask each robot what it offers';
 const sel = $('scenario');
-for (const [k, v] of Object.entries(SCENARIOS)) sel.add(new Option(v.label, k));
+for (const [k, v] of Object.entries(SCENARIOS)) sel.add(new Option(T(v.label), k));
+window.addEventListener('arp-lang', () => {
+  for (const o of sel.options) o.text = T(SCENARIOS[o.value].label);
+  for (const st of STATIONS) {
+    const e = $(`res-${st.key}`); if (e.dataset.en) e.textContent = T(e.dataset.en);
+    const b = $(`sdk-${st.key}`); if (b.dataset.note) { const lines = b.textContent.split('\n'); lines[lines.length - 1] = T(NOTE); b.textContent = lines.join('\n'); }
+  }
+  if ($('arp-in').dataset.en) $('arp-in').textContent = T($('arp-in').dataset.en);
+});
 sel.onchange = () => { scenario = sel.value; load(); };
 
-boot().catch((e) => { hook.error = String(e && e.message || e); const l = $('loading'); if (l) { l.textContent = 'The 3D demo could not start here: ' + hook.error; l.classList.add('err'); } console.error(e); });
+boot().catch((e) => { hook.error = String(e && e.message || e); const l = $('loading'); if (l) { l.__say = () => T('The 3D demo could not start here: ') + hook.error; l.textContent = l.__say(); l.classList.add('err'); } console.error(e); });

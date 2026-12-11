@@ -1,0 +1,11 @@
+{
+  "name": "arp-demo",
+  "private": true,
+  "type": "module",
+  "description": "Browser demo for the Agentic Robotics Protocol: one goal, two vendors' arms, one adapter each.",
+  "scripts": {
+    "build": "esbuild main.js --bundle --format=esm --minify --external:./mujoco_wasm.js --outfile=../app.js && cp node_modules/mujoco-js/dist/mujoco_wasm.js ../mujoco_wasm.js"
+  },
+  "dependencies": { "mujoco-js": "0.0.7", "three": "0.187.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

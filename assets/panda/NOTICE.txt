@@ -1,0 +1,7 @@
+This directory holds a modified copy of the franka_emika_panda model from MuJoCo Menagerie
+(https://github.com/google-deepmind/mujoco_menagerie), under the licence in LICENSE.txt.
+
+Changes made for the ARP demo: visual meshes simplified and converted to binary STL;
+mesh files renamed and given explicit names in the XML; all meshes packed into meshes.json.
+Collision meshes are unchanged. Further changes are applied at load time by demo-src/core.js
+(see THIRD_PARTY.md).
